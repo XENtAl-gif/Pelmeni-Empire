@@ -1,0 +1,6 @@
+{
+  "appId": "com.pelmeni.empire",
+  "appName": "Пельменная империя",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Пельменная империя</title>
+<meta name="claude:search" content="Кликер про пельмени: кликай по большому пельменю, копи их и покупай улучшения — скалку, бабушку, мультиварку, цех, завод и портал. Иногда появляется золотой пельмень с бонусом ×7. Оформлено в синем «гжельском» стиле. Похоже на Cookie Clicker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Rubik+Mono+One&display=swap">
+<style>
+:root{--bg:#f4f7ff;--ink:#0e1a45;--blue:#1f3fa8;--card:#ffffff;--line:#c9d4f5;--gold:#f2b705;--green:#3f7d3a;--dough:#f6e6bd;--muted:#5a6694;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1230;--ink:#eaf0ff;--blue:#8aa8ff;--card:#14204d;--line:#2a3c80;--muted:#9aa8d6;--dough:#f1dfb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1230;--ink:#eaf0ff;--blue:#8aa8ff;--card:#14204d;--line:#2a3c80;--muted:#9aa8d6;--dough:#f1dfb0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-weight:500;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+main>*{min-width:0}
+body{overflow-x:hidden}
+@media(min-width:800px){main{grid-template-columns:1fr 1fr;align-items:start;padding:28px}header{grid-column:1/-1}}
+h1{font-family:'Rubik Mono One','Arial Black',sans-serif;font-weight:400;font-size:clamp(20px,5vw,32px);margin:0;color:var(--blue);letter-spacing:.5px}
+.score{font-family:'Rubik Mono One','Arial Black',sans-serif;font-size:clamp(34px,10vw,56px);margin:8px 0 0;line-height:1}
+.sub{color:var(--muted);margin:6px 0 0;font-weight:700}
+.boost{display:inline-block;background:var(--gold);color:#2b2000;border-radius:999px;padding:2px 12px;font-weight:800;margin-left:8px;visibility:hidden}
+.boost.on{visibility:visible}
+.stage{position:relative;min-height:320px;display:grid;place-items:center;border:2px solid var(--line);border-radius:28px;background:radial-gradient(circle at 50% 45%,var(--card),var(--bg));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#pel{all:unset;cursor:pointer;width:min(78%,300px);display:block;border-radius:50%;transition:transform .08s}
+#pel:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+#pel:focus:not(:focus-visible){outline:none}
+*{-webkit-tap-highlight-color:transparent}
+#pel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pel svg{transition:filter .3s}
+#pel svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 0 rgba(31,63,168,.18))}
+#pel.hit{animation:pop .18s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.9,1.07)}100%{transform:scale(1)}}
+.fl{position:absolute;font-weight:800;font-size:22px;color:var(--blue);pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.gold{position:absolute;width:64px;height:64px;border:0;border-radius:50%;background:var(--gold);font-size:34px;cursor:pointer;box-shadow:0 0 0 6px rgba(242,183,5,.35);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 14px rgba(242,183,5,.1)}}
+.shop h2{font-size:18px;margin:0 0 10px;color:var(--blue)}
+.up{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.up:disabled{opacity:.5;cursor:not-allowed}
+.up:not(:disabled):hover{border-color:var(--blue)}
+.up:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.up b{font-weight:800}.up small{color:var(--muted);font-weight:700}
+.up .c{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-weight:800}
+.up .n{color:var(--green)}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ach span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:2px solid var(--line);color:var(--muted)}
+.ach span.got{background:var(--green);border-color:var(--green);color:#fff}
+.reset{all:unset;cursor:pointer;color:var(--muted);font-size:13px;margin-top:14px;display:inline-block;text-decoration:underline}
+.reset:focus-visible{outline:2px solid var(--blue)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#pel.hit,.gold,.fl{animation:none}.fl{display:none}}
+[hidden]{display:none!important}
+.acct{margin:6px 0 0;font-weight:700;color:var(--green)}
+.acct[data-role=admin]{color:var(--blue)}
+.board{grid-column:1/-1}.board h2{font-size:18px;margin:0 0 10px;color:var(--blue)}
+.lbr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card);font-weight:700}
+.lbk{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--blue);background:none;color:var(--blue);border-radius:10px;padding:2px 10px}
+#adm{margin-bottom:12px}
+.tabs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+body[data-tab=stats] .stage,body[data-tab=stats] .shop{display:none}
+body:not([data-tab=stats]) #stats{display:none}
+#stats{grid-column:1/-1}
+.sc{max-width:560px;margin:0 auto 14px;padding:22px 18px;border-radius:28px;color:#fff;background:linear-gradient(160deg,#1f3fa8,#0b1230 70%);border:2px solid #8aa8ff}
+.sct{font-family:'Rubik Mono One','Arial Black',sans-serif;font-size:16px;color:#bcd0ff}
+.scn{font-size:26px;font-weight:800;margin-top:6px;word-break:break-word}
+.scb{font-family:'Rubik Mono One','Arial Black',sans-serif;font-size:clamp(28px,8vw,44px);margin-top:10px;line-height:1.1;word-break:break-all}
+.scl{color:#bcd0ff;font-weight:700;font-size:14px;margin-top:2px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:#f2b705;width:0}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tile{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px}
+.tile small{display:block;color:#bcd0ff;font-weight:700;font-size:12px}
+.tile b{font-size:18px;font-weight:800;word-break:break-word}
+.sc .ach span{color:#bcd0ff;border-color:rgba(255,255,255,.3)}
+.sc .ach span.got{background:var(--green);border-color:var(--green);color:#fff}
+.scd{color:#bcd0ff;font-size:12px;margin-top:14px;font-weight:700}
+.bk{max-width:560px;margin:12px auto 0}
+.bk summary{cursor:pointer;font-weight:800;color:var(--blue)}
+.bk textarea{width:100%;font:inherit;font-size:12px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.bkb{display:flex;gap:8px}
+#nick{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px;z-index:40}
+#nick .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;max-width:380px;width:100%}
+#nick h2{margin:0 0 6px;font-size:20px;color:var(--blue)}
+#nin{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
+.gold{animation:glow2 1s ease-in-out infinite alternate}
+@keyframes glow2{from{box-shadow:0 0 0 6px color-mix(in srgb,var(--gc,#f2b705) 40%,transparent)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--gc,#f2b705) 10%,transparent)}}
+#ban{position:fixed;inset:0;background:rgba(0,0,0,.88);color:#fff;display:grid;place-items:center;text-align:center;padding:24px;z-index:30;font-weight:800;font-size:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Пельменная империя</h1>
+<p class="score" id="score">0</p>
+<p class="sub"><span id="cps">0</span> в секунду · <span id="cpc">1</span> за клик<span class="boost" id="boost">×7</span></p>
+<div class="acct" id="acct">Гость · сохранение только в этом браузере</div>
+<div class="acct" id="evn"></div>
+<div class="acct" id="goog"></div>
+</header>
+<nav class="tabs"><button class="tab" id="tg" aria-selected="true">Игра</button><button class="tab" id="ts" aria-selected="false">Моя статистика и рекорды</button></nav>
+<section class="stage" id="stage" aria-label="Игровое поле">
+<button id="pel" aria-label="Налепить пельмень">
+<svg viewBox="0 0 200 150" aria-hidden="true">
+<defs>
+<linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f2b705"/></linearGradient>
+<linearGradient id="g15" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b8b"/><stop offset="1" stop-color="#b00d33"/></linearGradient>
+<linearGradient id="g40" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset=".5" stop-color="#9fe6fa"/><stop offset="1" stop-color="#4cc3ea"/></linearGradient>
+<linearGradient id="g100" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#9aa5c0"/></linearGradient>
+<linearGradient id="g300" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0825a"/><stop offset="1" stop-color="#5b3219"/></linearGradient>
+<radialGradient id="g1000" cx=".5" cy=".5" r=".65"><stop offset="0" stop-color="#05010c"/><stop offset="1" stop-color="#5a22b8"/></radialGradient>
+</defs>
+<path id="pb" d="M14 104C14 44 62 14 100 14s86 30 86 90c0 22-24 28-86 28S14 126 14 104Z" fill="var(--dough)" stroke="#1f3fa8" stroke-width="5"/>
+<g id="fx"></g><path id="pe" d="M26 116Q100 142 174 116" fill="none" stroke="#1f3fa8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11"/>
+<circle id="e1" cx="76" cy="72" r="6" fill="#1f3fa8"/><circle id="e2" cx="124" cy="72" r="6" fill="#1f3fa8"/>
+<path id="pm" d="M82 90Q100 106 118 90" fill="none" stroke="#1f3fa8" stroke-width="5" stroke-linecap="round"/>
+</svg>
+</button>
+</section>
+<section class="shop">
+<h2>Автолепка</h2>
+<div id="shop"></div>
+<h2 style="margin-top:18px">Улучшения клика</h2>
+<div id="shopc"></div>
+<h2 style="margin-top:18px">Эпохи · множители добычи</h2>
+<div id="shopm"></div>
+<h2 style="margin-top:18px">✨ Особенные улучшения · за сметану</h2>
+<div id="shops"></div>
+<div class="ach" id="ach"></div>
+<button class="up" id="pres" style="margin-top:14px"><b id="pt">Сметана</b><small id="ps"></small><span class="c" id="pc"></span></button>
+<button class="reset" id="reset">Начать заново</button>
+</section>
+<section id="stats">
+<div class="sc" id="sc">
+<div class="sct">🥟 Пельменная империя</div>
+<div class="scn" id="scn"></div>
+<div class="scb" id="scb"></div>
+<div class="scl">пельменей испечено за всё время</div>
+<div class="bar"><i id="bari"></i></div>
+<div class="scl" id="barl"></div>
+<div class="sg" id="sg"></div>
+<div class="ach" id="ach2"></div>
+<div class="scd" id="scd"></div>
+</div>
+<button class="up" id="cpy" style="max-width:560px;margin:0 auto"><b>Скопировать текстом</b><small>или просто сделай скриншот карточки</small></button>
+<details class="bk"><summary>Сохранения и резервная копия</summary><p class="sub" id="svt"></p><textarea id="bkt" rows="4" placeholder="Здесь появится код сохранения, или вставь свой код для загрузки"></textarea><div class="bkb"><button class="lbk" id="bke">Экспорт</button><button class="lbk" id="bki">Импорт</button></div></details>
+</section>
+<div id="nick" hidden><form class="box" id="nform"><h2>Как тебя зовут, пельменный магнат?</h2><p class="sub">Ник появится в твоёй статистике.</p><input id="nin" maxlength="20" autocomplete="off" placeholder="Никнейм"><button class="up" type="submit"><b>Начать игру</b><small>Ник можно сменить, начав заново</small></button></form></div>
+<section class="board" id="board" hidden>
+<h2>Рейтинг игроков</h2>
+<div id="adm" hidden><button class="up" id="evt"><b>Админ: Пельменный час</b><small>Всем игрокам ×2 на 1 час</small></button><button class="reset" id="evx">Снять событие</button></div>
+<div id="rows"></div>
+</section>
+</main>
+<div id="ban" hidden>Аккаунт заблокирован администратором</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+var U=[
+{id:'rolling',name:'Скалка',desc:'+1 пельмень за клик',base:20,click:1,grp:'click'},
+{id:'crit',name:'Удачный замес',desc:'+3% шанс крита (до 60%)',base:12000,grp:'click'},
+{id:'critdmg',name:'Тяжёлая скалка',desc:'+2 к множителю крита (базово ×10)',base:50000,grp:'click'},
+{id:'flour',name:'Мука высшего сорта',desc:'+5 пельменей за клик',base:1500,click:5,grp:'click'},
+{id:'chef',name:'Мастер-повар',desc:'+40 за клик',base:25000,click:40,grp:'click'},
+{id:'combo',name:'Двойное тесто',desc:'клик даёт ещё 1% от добычи в секунду',base:80000,grp:'click'},
+{id:'hands',name:'Золотые руки',desc:'+300 за клик',base:400000,click:300,grp:'click'},
+{id:'granny',name:'Бабушка',desc:'лепит 1 в секунду',base:50,cps:1},
+{id:'multi',name:'Мультиварка',desc:'8 в секунду',base:400,cps:8},
+{id:'shop',name:'Пельменный цех',desc:'60 в секунду',base:3000,cps:60},
+{id:'plant',name:'Завод «Сибирский»',desc:'400 в секунду',base:20000,cps:400},
+{id:'portal',name:'Портал в Пельменное измерение',desc:'3 000 в секунду',base:150000,cps:3000},
+{id:'express',name:'Пельменный экспресс',desc:'25 000 в секунду',base:1200000,cps:25000},
+{id:'space',name:'Космическая лепка',desc:'200 000 в секунду',base:15000000,cps:200000},
+{id:'hole',name:'Пельменная чёрная дыра',desc:'2 млн в секунду',base:250000000,cps:2000000}];
+function ex(c){return c.toExponential(1).replace('+','').replace('.',',')}
+var AT=['Пельменная галактика','Звёздная морозилка','Сверхновая начинка','Квазар-лепильщик','Пельменная туманность','Фабрика реальности','Тесто времени','Мультивселенная пельменей','Пельменный бог','Сметанная сингулярность','Бесконечная кастрюля','Начинка Вселенной','Кухня Мироздания','Лепка из ничего','Пельмень-демиург','Хроно-морозильник','Квантовая начинка','Пельменный Абсолют','Космический повар','Тесто Большого взрыва','Создатель пельменей','Пельменное Ничто','Омега-пельмень','ГУГОЛ-ПЕЛЬМЕНЬ'];
+AT.forEach(function(nm,k){var b=Math.pow(10,8.4+3.5*(k+1)),c=b*0.0085;U.push({id:'t'+k,name:nm,desc:'≈'+ex(c)+' в секунду',base:b,cps:c})});
+var CT=['Мраморная скалка','Скалка из метеорита','Скалка с чёрной дыры','Скалка Тора','Скалка Времени','Рука Бога','Дзен-лепка','Длань сверхновой','Лепка в квантовом поле','Безграничные пальцы','Пальцы Мироздания','Ладони Создателя','Клик из Ничто','ГУГОЛ-удар'];
+CT.forEach(function(nm,k){var b=Math.pow(10,6+5.5*(k+1)),c=b*0.002;U.push({id:'c'+k,name:nm,desc:'≈+'+ex(c)+' за клик',base:b,click:c,grp:'click'})});
+var MN=['Бабушкин рецепт','Фирменное тесто','Острый нож','Мраморная доска','Паровой котёл','Сибирский холод','Секретная приправа','Золотая вилка','Алхимия начинки','Квантовая закалка','Эликсир вечной лепки','Благословение Пельменного бога','Закон Сохранения Начинки','Печать Создателя'];
+var A=[
+{id:'a1',name:'Первая сотня',ok:function(){return S.total>=100}},
+{id:'a2',name:'Тысячник',ok:function(){return S.total>=1000}},
+{id:'a3',name:'Бабушкин клуб',ok:function(){return (S.own.granny||0)>=10}},
+{id:'a4',name:'Цех на ходу',ok:function(){return (S.own.shop||0)>=1}},
+{id:'a5',name:'Холодильник пуст',ok:function(){return S.total>=1e6}},
+{id:'a6',name:'Со сметаной',ok:function(){return S.sm>=1}},
+{id:'a7',name:'Чёрная дыра',ok:function(){return (S.own.hole||0)>=1}},
+{id:'a8',name:'Коллекционер',ok:function(){return Object.keys(S.caught||{}).length>=6}},
+{id:'a9',name:'Полпути к гуголу',ok:function(){return (S.life||0)>=1e50}},
+{id:'a10',name:'ГУГОЛ',ok:function(){return (S.life||0)>=1e100}}];
+var KEY='pelmeni-empire-v2';
+var S={d:0,total:0,own:{},ach:{},boostUntil:0,sm:0};
+function gain(t){return Math.floor(Math.sqrt(t/1e6)*(1+0.1*sl('sprest')))}
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p.d==='number')S=Object.assign(S,p)}
+else{var old=localStorage.getItem('pelmeni-empire-v1');if(old){var q=JSON.parse(old);if(q&&q.total){S.sm=Math.max(1,gain(q.total));S.ach=q.ach||{}}}}}catch(e){}
+try{if(!S.rest){var o1=localStorage.getItem('pelmeni-empire-v1');if(o1){var q1=JSON.parse(o1);if(q1&&q1.total){S.d=q1.d||0;S.total=q1.total;S.own=q1.own||{};S.ach=Object.assign({},q1.ach,S.ach);S.boostUntil=0}}S.rest=1;save()}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+var SUF=['тыс','млн','млрд','трлн'];
+function fmt(n){if(!isFinite(n))return '∞';n=Math.floor(n);if(n<1e5)return n.toLocaleString('ru');if(n>=1e15){var e=Math.floor(Math.log10(n));return (n/Math.pow(10,e)).toFixed(2).replace('.',',')+'e'+e}var i=-1;var v=n;while(v>=1000&&i<3){v/=1000;i++}return v.toFixed(v<10?2:v<100?1:0).replace('.',',')+' '+SUF[i]}
+function own(u){return S.own[u.id]||0}
+function cost(u){return Math.ceil(u.base*Math.pow(1.25,own(u)))}
+function cps(){return U.reduce(function(a,u){return a+(u.cps||0)*own(u)},0)*(1+0.2*sl('sauto'))}
+function clickVal(){var v=1;U.forEach(function(u){if(u.click)v+=u.click*own(u)});return (v+0.01*cps()*(S.own.combo||0))*(1+0.25*sl('sclick'))}
+function smT(){if(S.smT===undefined)S.smT=S.sm;return S.smT}
+function sl(id){return (S.sup&&S.sup[id])||0}
+function critMul(){return 10+2*(S.own.critdmg||0)+10*sl('scrit')}
+function pm(){return 1+0.1*smT()}
+var EVM=1,EVT=0;
+function mu(){return Math.pow(5,Object.keys(S.mu||{}).length)}
+function mult(){return (Date.now()<S.boostUntil?(S.boostMul||7):1)*pm()*(Date.now()<EVT?EVM:1)*mu()*Math.pow(1.5,sl('sglobal'))}
+var LS=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));LS=Date.now()}catch(e){}cloudSave()}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2800)}
+function add(n){S.d+=n;S.total+=n;S.life=(S.life||0)+n}
+
+var shopEl=$('shop'),btns={};
+U.forEach(function(u){
+var b=document.createElement('button');b.className='up';
+b.innerHTML='<b>'+u.name+' <span class="n"></span></b><small>'+u.desc+'</small><span class="c"></span>';
+b.onclick=function(){var c=cost(u);if(S.d<c)return;S.d-=c;S.own[u.id]=own(u)+1;render();save()};
+(u.grp==='click'?$('shopc'):shopEl).appendChild(b);btns[u.id]=b});
+var SU=[
+{id:'sauto',name:'Бабушкина сметана',desc:'+20% к автолепке',base:4,g:2,max:1e9},
+{id:'sclick',name:'Густая сметана',desc:'+25% к добыче за клик',base:4,g:2,max:1e9},
+{id:'scrit',name:'Сметанный удар',desc:'+10 к множителю крита',base:8,g:2.2,max:1e9},
+{id:'sgold',name:'Золотое чутьё',desc:'особые пельмени появляются чаще (−7% к паузе)',base:3,g:2,max:12},
+{id:'sdur',name:'Долгий пар',desc:'+5 секунд к бонусу особых пельменей',base:5,g:2,max:12},
+{id:'sstart',name:'Стартовый капитал',desc:'после престижа старт с запасом: 10 тыс., далее ×4 за уровень',base:10,g:3,max:8},
+{id:'sglobal',name:'Сметанный пир',desc:'×1,5 ко всей добыче',base:25,g:2.5,max:1e9},
+{id:'sprest',name:'Жирная сметана',desc:'+10% к сметане за престиж',base:15,g:2,max:1e9}];
+function scost(u){return Math.ceil(u.base*Math.pow(u.g,sl(u.id)))}
+var sbt={};
+SU.forEach(function(u){var b=document.createElement('button');b.className='up';
+b.innerHTML='<b>'+u.name+' <span class="n"></span></b><small>'+u.desc+'</small><span class="c"></span>';
+b.onclick=function(){var c=scost(u);if(sl(u.id)>=u.max||S.sm<c)return;S.sm-=c;S.sup=S.sup||{};S.sup[u.id]=sl(u.id)+1;render();save()};
+$('shops').appendChild(b);sbt[u.id]=b});
+var mbt={};
+MN.forEach(function(nm,k){var id='m'+k,cost=Math.pow(10,4+6.5*k);var b=document.createElement('button');b.className='up';
+b.innerHTML='<b>'+nm+'</b><small>вся добыча ×5 (до престижа)</small><span class="c"></span>';
+b.onclick=function(){if((S.mu&&S.mu[id])||S.d<cost)return;S.d-=cost;S.mu=S.mu||{};S.mu[id]=1;render();save()};
+$('shopm').appendChild(b);mbt[id]=[b,cost]});
+var achEl=$('ach'),achs={};
+A.forEach(function(a){var s=document.createElement('span');s.textContent=a.name;achEl.appendChild(s);achs[a.id]=s});
+
+function render(){
+applySkin();$t('acct',S.nick?'Игрок: '+S.nick:'');$('score').textContent=fmt(S.d);var lg=Math.log10(Math.max(1,S.life||1));$t('goog',lg>=100?'🎉 ГУГОЛ ДОСТИГНУТ! 10^100':'Путь к гуголу: '+lg.toFixed(1)+' из 100 порядков');
+$('cps').textContent=fmt(cps()*mult());$t('evn',Date.now()<EVT?'Пельменный час ×'+EVM+' до '+new Date(EVT).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):'');
+$('cpc').textContent=fmt(clickVal()*mult());
+var bf=[],nw=Date.now();if(nw<S.boostUntil)bf.push('×'+fmt(S.boostMul||7));$('boost').textContent=bf.join(' · ');$('boost').classList.toggle('on',bf.length>0);
+var g=gain(S.total);$('pres').disabled=g<1;
+$('pt').textContent='Сметана: '+S.sm+' · добыча ×'+pm().toFixed(1).replace('.',',');
+$('ps').textContent=g>0?'Подать: сброс прогресса, множитель станет ×'+(1+0.1*(smT()+g)).toFixed(1).replace('.',','):'Нужно набрать 1 млн за один забег';
+$('pc').textContent=g>0?'+'+g:'';
+U.forEach(function(u){var b=btns[u.id],c=cost(u);
+b.hidden=!own(u)&&(S.life||0)<u.base*0.1;b.disabled=S.d<c;b.querySelector('.c').textContent=fmt(c);
+b.querySelector('.n').textContent=own(u)?'× '+own(u):''});
+Object.keys(mbt).forEach(function(id){var x=mbt[id],got=S.mu&&S.mu[id];x[0].hidden=!got&&(S.life||0)<x[1]*0.1;x[0].disabled=!!got||S.d<x[1];x[0].querySelector('.c').textContent=got?'КУПЛЕНО':fmt(x[1])});
+SU.forEach(function(u){var b=sbt[u.id],m=sl(u.id)>=u.max;b.disabled=m||S.sm<scost(u);b.querySelector('.c').textContent=m?'МАКС':fmt(scost(u))+' 🥛';b.querySelector('.n').textContent=sl(u.id)?'× '+sl(u.id):''});
+A.forEach(function(a){
+if(S.ach[a.id]){achs[a.id].classList.add('got')}
+else if(a.ok()){S.ach[a.id]=1;achs[a.id].classList.add('got');toast('Достижение: '+a.name)}})}
+
+var pel=$('pel'),stage=$('stage');
+pel.addEventListener('click',function(e){
+if(BAN)return;var v=clickVal()*mult(),cr=0;if(Math.random()<Math.min(.6,.03*(S.own.crit||0))){v*=critMul();cr=1}add(v);S.clicks=(S.clicks||0)+1;if(cr)S.crits=(S.crits||0)+1;if(v>(S.maxHit||0))S.maxHit=v;
+pel.classList.remove('hit');void pel.offsetWidth;pel.classList.add('hit');
+var r=stage.getBoundingClientRect(),x,y;
+if(e.clientX||e.clientY){x=e.clientX-r.left;y=e.clientY-r.top}else{x=r.width/2;y=r.height/2}
+var f=document.createElement('div');f.className='fl';f.textContent=(cr?'КРИТ ×'+critMul()+'! +':'+')+fmt(v);
+f.style.left=(x-14)+'px';f.style.top=(y-24)+'px';stage.appendChild(f);
+setTimeout(function(){f.remove()},900);render()});
+
+var last=Date.now(),tick=0;
+setInterval(function(){var n=Date.now(),dt=(n-last)/1000;last=n;
+var c=cps();S.playMs=(S.playMs||0)+Math.min(dt,2)*1000;if(c*mult()>(S.maxCps||0))S.maxCps=c*mult();if(c&&!BAN)add(c*mult()*dt);render();tick++;if(tick%10===0&&document.body.dataset.tab==='stats')renderStats();if(tick%30===0)save()},100);
+
+function spawnGoldOld(){
+var g=document.createElement('button');g.className='gold';g.textContent='🥟';g.setAttribute('aria-label','Золотой пельмень');
+g.style.left=(8+Math.random()*74)+'%';g.style.top=(8+Math.random()*74)+'%';
+var kill=setTimeout(function(){g.remove()},9000);
+g.onclick=function(){clearTimeout(kill);g.remove();S.boostUntil=Date.now()+30000;toast('Золотой пельмень! ×7 на 30 секунд');render()};
+stage.appendChild(g)}
+function loopGold(){setTimeout(function(){spawnGold();loopGold()},(40000+Math.random()*50000)*Math.pow(.93,sl('sgold')))}
+setTimeout(function(){spawnGold();loopGold()},20000);
+
+var EV=['Сосед попросил занять пару пельменей','Кот утащил пельмень со стола','Забыл посолить воду, пришлось выкинуть порцию'];
+function loopEv(){setTimeout(function(){
+if(S.d>200){var l=Math.min(50,Math.floor(S.d*0.05));S.d-=l;toast(EV[Math.floor(Math.random()*EV.length)]+': −'+l)}
+loopEv()},70000+Math.random()*60000)}
+loopEv();
+
+var pa=0;
+$('pres').onclick=function(){var g=gain(S.total);if(g<1)return;
+if(!pa){pa=1;toast('Нажми ещё раз: прогресс сбросится, сметана останется');setTimeout(function(){pa=0},4000);return}
+pa=0;S.prest=(S.prest||0)+1;S.smT=smT()+g;S.sm+=g;S.d=sl('sstart')?10000*Math.pow(4,sl('sstart')-1):0;S.total=0;S.own={};S.mu={};S.boostUntil=0;save();render();toast('+'+g+' сметаны! Добыча ×'+pm().toFixed(1).replace('.',','))};
+var armed=0;
+$('reset').onclick=function(){
+if(!armed){armed=1;this.textContent='Точно? Нажми ещё раз';setTimeout(function(){armed=0;$('reset').textContent='Начать заново'},4000);return}
+S={d:0,total:0,own:{},ach:{},boostUntil:0,sm:0,smT:0,sup:{},mu:{}};save();askNick();
+Object.keys(achs).forEach(function(k){achs[k].classList.remove('got')});
+armed=0;this.textContent='Начать заново';render();toast('Прогресс сброшен')};
+var SP=[
+{id:'gold',name:'Золотой пельмень',col:'#f2b705',w:50,min:0,fx:function(){S.boostUntil=Date.now()+30000;return 'добыча ×7 на 30 секунд'}},
+{id:'ruby',name:'Рубиновый пельмень',col:'#d1103a',w:30,min:2e4,fx:function(){S.clickUntil=Date.now()+20000;return 'клики ×15 на 20 секунд'}},
+{id:'diamond',name:'Бриллиантовый пельмень',col:'#5fd3f3',w:18,min:3e5,fx:function(){var g=Math.max(cps()*300,clickVal()*300);add(g);return '+'+fmt(g)+' пельменей сразу'}},
+{id:'plat',name:'Платиновый пельмень',col:'#aab4cc',w:12,min:3e6,fx:function(){S.platUntil=Date.now()+120000;return 'вся добыча ×3 на 2 минуты'}},
+{id:'meteor',name:'Метеоритный пельмень',col:'#9a5b34',w:8,min:3e7,fx:function(){var n=0,v=clickVal();var t=setInterval(function(){add(v*mult()*5);if(++n>=50)clearInterval(t)},200);return 'метеоритный дождь, автоклики 10 секунд'}},
+{id:'bhole',name:'Чернодыровой пельмень',col:'#6a2bd9',w:3,min:3e8,fx:function(){var g=Math.min(S.d,Math.max(cps()*3600,clickVal()*1000));add(g);return 'запас удвоен: +'+fmt(g)}}];
+[['gold',7,50],['ruby',15,30],['diamond',40,16],['plat',100,8],['meteor',300,4],['bhole',1000,2]].forEach(function(a){var p=SP.filter(function(x){return x.id===a[0]})[0];p.w=a[2];p.fx=function(){S.maxBuff=Math.max(S.maxBuff||0,a[1]);var n=Date.now(),D=30000+5000*sl('sdur'),m=n<S.boostUntil?(S.boostMul||7):0;if(a[1]>=m){S.boostMul=a[1];S.boostUntil=n+D}else S.boostUntil=Math.max(S.boostUntil,n+D);return 'вся добыча ×'+fmt(a[1])+' на '+D/1000+' секунд'}});
+function spawnGold(){
+var el=SP.filter(function(p){return (S.life||0)>=p.min}),tw=0;el.forEach(function(p){tw+=p.w});
+var r=Math.random()*tw,p=el[0];for(var i=0;i<el.length;i++){r-=el[i].w;if(r<=0){p=el[i];break}}
+var g=document.createElement('button');g.className='gold';g.textContent='🥟';g.setAttribute('aria-label',p.name);g.title=p.name;
+g.style.background=p.col;g.style.setProperty('--gc',p.col);
+g.style.left=(8+Math.random()*74)+'%';g.style.top=(8+Math.random()*74)+'%';
+var kill=setTimeout(function(){g.remove()},9000);
+g.onclick=function(){clearTimeout(kill);g.remove();var m=p.fx();S.caught=S.caught||{};S.caught[p.id]=(S.caught[p.id]||0)+1;toast(p.name+'! '+m);render();save()};
+stage.appendChild(g)}
+function SPK(c){return '<text x="44" y="50" font-size="18" fill="'+c+'">✦</text><text x="146" y="42" font-size="13" fill="'+c+'">✦</text><text x="148" y="98" font-size="15" fill="'+c+'">✦</text>'}
+var CRT='<circle cx="52" cy="54" r="8" fill="#2e1809" opacity=".45"/><circle cx="146" cy="58" r="10" fill="#2e1809" opacity=".45"/><circle cx="118" cy="30" r="5" fill="#2e1809" opacity=".45"/><circle cx="60" cy="96" r="5" fill="#2e1809" opacity=".45"/>';
+var RNG='<ellipse cx="100" cy="68" rx="84" ry="22" fill="none" stroke="#b98cff" stroke-width="3" opacity=".75" transform="rotate(-12 100 68)"/>'+SPK('#e8d8ff');
+var SK={7:{g:'g7',s:'#a87900',e:'#5c3d00',glow:'#f2b705',fx:SPK('#fffbe0')},15:{g:'g15',s:'#6e0420',e:'#3d0212',glow:'#e0204f',fx:SPK('#ffd0da')},40:{g:'g40',s:'#1a7fa0',e:'#0f5a75',glow:'#5fd3f3',fx:SPK('#ffffff')},100:{g:'g100',s:'#6c7690',e:'#3e4560',glow:'#cfd6e6',fx:SPK('#ffffff')},300:{g:'g300',s:'#2e1809',e:'#1d0f05',glow:'#ff8a3d',fx:CRT},1000:{g:'g1000',s:'#b98cff',e:'#e8d8ff',glow:'#8a4dff',fx:RNG}};
+var curSk=-1;
+function applySkin(){var k=0;if(Date.now()<S.boostUntil){var m=S.boostMul||7;[7,15,40,100,300,1000].forEach(function(x){if(m>=x)k=x})}
+if(k===curSk)return;curSk=k;var s=SK[k],pb=$('pb'),c=s?s.e:'#1f3fa8';
+pb.setAttribute('fill',s?'url(#'+s.g+')':'var(--dough)');pb.setAttribute('stroke',s?s.s:'#1f3fa8');
+$('pe').setAttribute('stroke',s?s.s:'#1f3fa8');$('pm').setAttribute('stroke',c);$('e1').setAttribute('fill',c);$('e2').setAttribute('fill',c);
+$('fx').innerHTML=s?s.fx:'';
+$('pel').firstElementChild.style.filter=s?'drop-shadow(0 0 22px '+s.glow+')':''}
+var CLOUD=null,ME=null,ADMIN=false,BAN=false,USR=null,lastSig='',busy=false,rows=[],bans={};
+function $t(id,t){$(id).textContent=t}
+function cloudSave(){
+if(!CLOUD||BAN||busy)return;
+var sig=Math.floor(S.d)+'|'+Math.floor(S.life||0)+'|'+S.sm+'|'+JSON.stringify(S.own)+JSON.stringify(S.sup||{})+JSON.stringify(S.mu||{});
+if(sig===lastSig)return;busy=true;lastSig=sig;
+var data=JSON.parse(JSON.stringify(S));
+Promise.all([CLOUD.doc('data/users/'+ME+'/saves/main').set(data),CLOUD.doc('players/'+ME).set({life:Math.floor(S.life||0),sm:smT(),upd:Date.now()})]).catch(function(){lastSig=''}).then(function(){busy=false})}
+async function draw(){
+var list=rows.filter(function(r){return ADMIN||!bans[r.id]});
+var ps={};try{ps=await USR.profiles(list.map(function(r){return r.id}))}catch(e){}
+var box=$('rows');box.textContent='';
+list.forEach(function(r,i){
+var row=document.createElement('div');row.className='lbr';
+var a=document.createElement('span');a.textContent=(i+1)+'. '+((ps[r.id]&&ps[r.id].name)||'Игрок')+(r.id===ME?' (вы)':'')+(bans[r.id]?' · бан':'');
+var b=document.createElement('span');b.textContent=fmt(r.v.life||0)+' · сметана '+(r.v.sm||0);
+row.appendChild(a);row.appendChild(b);
+if(ADMIN&&r.id!==ME){var k=document.createElement('button');k.className='lbk';k.textContent=bans[r.id]?'Разбанить':'Бан';
+k.onclick=function(){var d=CLOUD.doc('bans/'+r.id);(bans[r.id]?d.delete():d.set({at:Date.now()})).catch(function(){toast('Нет прав')})};row.appendChild(k)}
+box.appendChild(row)})}
+(async function(){
+return;
+try{
+USR=await claude.use('user');var db=await claude.use('db');
+if(!USR||!db)return;
+ME=await USR.id();ADMIN=await USR.canEdit();
+var pr={};try{pr=await USR.profiles([ME])}catch(e){}
+$t('acct',((pr[ME]&&pr[ME].name)||'Игрок')+' · '+(ADMIN?'администратор':'игрок')+' · сохранение в облаке');
+$('acct').dataset.role=ADMIN?'admin':'player';
+var sn=await db.doc('data/users/'+ME+'/saves/main').get();
+if(!S.life)S.life=S.total;
+if(sn.exists&&!sn.metadata.fromCache){var c=JSON.parse(JSON.stringify(sn.data()));if((c.life||0)>=S.life)S=Object.assign({d:0,total:0,own:{},ach:{},boostUntil:0,sm:0},c)}
+CLOUD=db;render();cloudSave();
+$('board').hidden=false;$('adm').hidden=!ADMIN;
+db.doc('config/event').onSnapshot(function(s){var d=s.exists?s.data():null;EVM=d?d.mult:1;EVT=d?d.until:0;render()},function(){});
+db.collection('bans').onSnapshot(function(s){bans={};s.docs.forEach(function(d){bans[d.id]=1});BAN=!!bans[ME];$('ban').hidden=!BAN;draw()},function(){});
+db.collection('players').orderBy('life','desc').limit(20).onSnapshot(function(s){rows=s.docs.map(function(d){return{id:d.id,v:d.data()}});draw()},function(){});
+$('evt').onclick=function(){db.doc('config/event').set({mult:2,until:Date.now()+3600000}).then(function(){toast('Пельменный час запущен')}).catch(function(){toast('Нет прав')})};
+$('evx').onclick=function(){db.doc('config/event').set({mult:1,until:0}).catch(function(){toast('Нет прав')})};
+}catch(e){}})();
+function sumO(o){var t=0;for(var k in (o||{}))t+=o[k];return t}
+function fmtT(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' ч '+m+' мин':m+' мин '+(s%60)+' с'}
+var ST=[
+['Кликов',function(){return fmt(S.clicks||0)}],
+['Критов',function(){return fmt(S.crits||0)}],
+['Рекордный удар',function(){return fmt(S.maxHit||0)}],
+['Рекорд добычи в секунду',function(){return fmt(S.maxCps||0)}],
+['Сметаны заработано',function(){return fmt(smT())}],
+['Престижей',function(){return fmt(S.prest||0)}],
+['Лучший бонус',function(){return S.maxBuff?'×'+fmt(S.maxBuff):'—'}],
+['Особых пельменей поймано',function(){return fmt(sumO(S.caught))}],
+['Улучшений куплено',function(){return fmt(sumO(S.own)+sumO(S.sup)+sumO(S.mu))}],
+['Время в игре',function(){return fmtT(S.playMs||0)}],
+['Достижения',function(){return A.filter(function(a){return S.ach[a.id]}).length+' / '+A.length}],
+['Множитель сметаны',function(){return '×'+pm().toFixed(1).replace('.',',')}]];
+var tv=[];
+ST.forEach(function(t){var d=document.createElement('div');d.className='tile';var s=document.createElement('small');s.textContent=t[0];var b=document.createElement('b');d.appendChild(s);d.appendChild(b);$('sg').appendChild(d);tv.push(b)});
+var a2={};
+A.forEach(function(a){var s=document.createElement('span');s.textContent=a.name;$('ach2').appendChild(s);a2[a.id]=s});
+function renderStats(){
+$t('svt','Автосохранение каждые 3 секунды'+(LS?'. Последнее: '+new Date(LS).toLocaleTimeString('ru'):''));
+$t('scn',S.nick||'Безымянный');$t('scb',fmt(S.life||0));
+var lg=Math.log10(Math.max(1,S.life||1));$('bari').style.width=Math.min(100,lg)+'%';
+$t('barl',lg>=100?'🎉 Гугол достигнут!':'До гугола: '+lg.toFixed(1)+' из 100 порядков');
+ST.forEach(function(t,i){tv[i].textContent=t[1]()});
+A.forEach(function(a){a2[a.id].classList.toggle('got',!!S.ach[a.id])});
+$t('scd',new Date().toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+(S.start?' · играет с '+new Date(S.start).toLocaleDateString('ru'):''))}
+function setTab(t){document.body.dataset.tab=t;$('tg').setAttribute('aria-selected',t==='game');$('ts').setAttribute('aria-selected',t==='stats');if(t==='stats')renderStats()}
+$('tg').onclick=function(){setTab('game')};$('ts').onclick=function(){setTab('stats')};
+$('cpy').onclick=function(){var t='🥟 Пельменная империя — '+(S.nick||'Игрок')+'\nИспечено за всё время: '+fmt(S.life||0)+'\n'+ST.map(function(x){return x[0]+': '+x[1]()}).join('\n');
+try{navigator.clipboard.writeText(t).then(function(){toast('Скопировано')},function(){toast('Не удалось скопировать, сделай скриншот')})}catch(e){toast('Не удалось скопировать, сделай скриншот')}};
+$('bke').onclick=function(){save();var c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkt').value=c;try{navigator.clipboard.writeText(c).then(function(){toast('Код скопирован')},function(){toast('Скопируй код вручную')})}catch(e){toast('Скопируй код вручную')}};
+$('bki').onclick=function(){try{var d=JSON.parse(decodeURIComponent(escape(atob($('bkt').value.trim()))));if(!d||typeof d.d!=='number')throw 0;S=Object.assign({d:0,total:0,own:{},ach:{},boostUntil:0,sm:0},d);save();render();renderStats();toast('Сохранение загружено')}catch(e){toast('Неверный код сохранения')}};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+window.addEventListener('pagehide',save);window.addEventListener('beforeunload',save);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function askNick(){$('nick').hidden=false;$('nin').value='';setTimeout(function(){$('nin').focus()},50)}
+$('nform').onsubmit=function(e){e.preventDefault();S.nick=$('nin').value.trim()||'Безымянный';S.start=S.start||Date.now();$('nick').hidden=true;save();render();if(document.body.dataset.tab==='stats')renderStats()};
+if(!S.start)S.start=Date.now();
+render();
+if(!S.nick)askNick();
+</script>
+</body>
+</html>
